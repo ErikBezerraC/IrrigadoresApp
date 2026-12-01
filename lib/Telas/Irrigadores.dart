@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:irrigadorapp/Telas/config_irrigador.dart';
+import 'package:irrigadorapp/Telas/config/config_irrigador.dart';
 import 'package:irrigadorapp/Provider/irrigadores_provider.dart';
 import 'package:irrigadorapp/domain/irrigador.dart';
 
@@ -80,7 +80,7 @@ class _IrrigadoresState extends State<Irrigadores> {
               child: Text(
                 "Nenhum irrigador configurado.\nToque em + para adicionar.",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 16),
+                style: TextStyle(color: Colors.white, fontSize: 18,fontWeight: FontWeight.bold),
               ),
             )
           : ListView.builder(
@@ -105,7 +105,7 @@ class _IrrigadoresState extends State<Irrigadores> {
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xffa5c994),
+        color: Colors.white70,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Column(
@@ -117,15 +117,15 @@ class _IrrigadoresState extends State<Irrigadores> {
                 child: Text(
                   irr.nome,
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: 23,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color:  Color(0xff66885f),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.settings, color: Colors.white),
+                icon: const Icon(Icons.settings, color:  Color(0xff66885f)),
                 onPressed: () => _abrirConfig(existente: irr),
               ),
             ],
@@ -141,18 +141,18 @@ class _IrrigadoresState extends State<Irrigadores> {
                   children: [
                     Text(
                       "Última irrigação:",
-                      style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 13),
+                      style: TextStyle(color:  Color(0xff66885f), fontSize: 15),
                     ),
                     Text(
                       _formatarUltima(irr.ultimaIrrigacao),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color:  Color(0xff66885f), fontWeight: FontWeight.w600, fontSize: 17),
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
                         _anelUmidade(umidade),
                         const SizedBox(width: 12),
-                        const Text("Umidade", style: TextStyle(color: Colors.white)),
+                        const Text("Umidade", style: TextStyle(color:  Color(0xff66885f), fontSize: 16)),
                       ],
                     ),
                   ],
@@ -168,10 +168,10 @@ class _IrrigadoresState extends State<Irrigadores> {
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.35),
                       borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: Colors.white.withOpacity(0.6), width: 2),
+                      border: Border.all(color:  Color(0xff66885f), width: 2),
                     ),
                     child: const Center(
-                      child: Icon(Icons.local_florist, size: 48, color: Colors.white70),
+                      child: Icon(Icons.local_florist, size: 48, color:  Color(0xff66885f)),
                     ),
                     // Substitua por Image.asset(...) posteriormente
                   ),
@@ -197,7 +197,7 @@ class _IrrigadoresState extends State<Irrigadores> {
             child: CircularProgressIndicator(
               value: umidade / 100,
               strokeWidth: 8,
-              backgroundColor: Colors.white.withOpacity(0.35),
+              backgroundColor:  Color(0xff66885f),
               valueColor: AlwaysStoppedAnimation<Color>(
                 umidade > 60
                     ? Colors.blue
@@ -210,7 +210,7 @@ class _IrrigadoresState extends State<Irrigadores> {
           Text(
             "${umidade.toStringAsFixed(0)}%",
             style: const TextStyle(
-              color: Colors.white,
+              color:  Color(0xff66885f),
               fontWeight: FontWeight.bold,
               fontSize: 14,
             ),

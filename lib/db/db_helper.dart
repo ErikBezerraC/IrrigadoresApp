@@ -14,7 +14,7 @@ class DBHelper {
     // Path do Banco de Dados + Nome do Banco
     String dbPath = join(path, dbName);
 
-    // Criar e/ou Abrir o Banco de Dados
+    // Criar e/ou Abrir o Banco de Dadoss
     Database db = await openDatabase(dbPath, version: 1, onCreate: onCreateDB);
 
     return db;
