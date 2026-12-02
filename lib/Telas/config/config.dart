@@ -4,6 +4,9 @@ import 'package:irrigadorapp/Telas/config/notificacoes.dart';
 import 'package:irrigadorapp/Telas/config/relatorios.dart';
 import 'package:irrigadorapp/Telas/config/sobre.dart';
 import 'package:irrigadorapp/Telas/config/usuario/usuario.dart';
+import 'package:irrigadorapp/db/shared_prefs.dart';
+import 'package:irrigadorapp/Telas/login.dart';
+
 class Config extends StatefulWidget {
   const Config({super.key});
 
