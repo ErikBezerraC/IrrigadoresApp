@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:irrigadorapp/domain/irrigador.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 
 class ConfigIrrigador extends StatefulWidget {
   final Irrigador? irrigadorExistente;
 
+
   const ConfigIrrigador({super.key, this.irrigadorExistente});
+
 
   @override
   State<ConfigIrrigador> createState() => _ConfigIrrigadorState();
 }
+
 
 class _ConfigIrrigadorState extends State<ConfigIrrigador> {
   final _nomeController = TextEditingController();
   String _tipo = "horario"; // "horario" ou "umidade"
   final List<TimeOfDay> _horarios = [];
   double _umidadeLimite = 30;
+  String iconSelecionado = "flower";
+
 
   @override
   void initState() {
@@ -25,8 +32,10 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
       _tipo = i.tipoFuncionamento;
       _horarios.addAll(i.horarios);
       _umidadeLimite = i.umidadeLimite;
+      iconSelecionado = i.icon;
     }
   }
+
 
   Future<void> _adicionarHorario() async {
     final t = await showTimePicker(
@@ -37,6 +46,7 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
       setState(() => _horarios.add(t));
     }
   }
+
 
   void _confirmar() {
     if (_nomeController.text.trim().isEmpty) {
@@ -52,14 +62,43 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
       return;
     }
 
+
     final resultado = {
       "nome": _nomeController.text.trim(),
       "tipo": _tipo,
       "horarios": _horarios,
       "umidadeLimite": _umidadeLimite,
+      "icon": iconSelecionado,
     };
 
+
     Navigator.pop(context, resultado);
+  }
+
+  Widget containerIcon(IconData icons, String icon) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: iconSelecionado == icon
+              ? const Color(0xff6c9358)
+              : Colors.white,
+          width: 3,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: IconButton(
+        onPressed: () {
+          setState(() {
+            iconSelecionado = icon;
+          });
+        },
+        icon: Icon(
+          icons,
+          color: Colors.white,
+          size: 35,
+        ),
+      ),
+    );
   }
 
   @override
@@ -78,17 +117,18 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
             child: TextField(
               controller: _nomeController,
               style: const TextStyle(
-                color: Colors.white, // Cor do texto digitado
-                fontSize: 16,
+                  color: Colors.white, // Cor do texto digitado
+                  fontSize: 16,
                   fontWeight: FontWeight.bold
               ),
               decoration: const InputDecoration(
                 labelText: "Nome do irrigador",
                 labelStyle: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold
                 ),
+
 
                 // Borda normal
                 enabledBorder: OutlineInputBorder(
@@ -98,6 +138,7 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
                     width: 2.5,
                   ),
                 ),
+
 
                 // Borda quando o campo está selecionado
                 focusedBorder: OutlineInputBorder(
@@ -117,8 +158,8 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
                 RadioListTile<String>(
                   activeColor: Colors.white60,
                   title: Text("Por horário",style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold
                   ),),
                   value: "horario",
                   groupValue: _tipo,
@@ -146,16 +187,16 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
                   const Text("Horários de irrigação", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17,color: Colors.white)),
                   const SizedBox(height: 8),
                   ..._horarios.map((h) => ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.access_time, color: Colors.white70,),
-                        title: Text("${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}",style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 17,color: Colors.white
-                        ),),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.redAccent),
-                          onPressed: () => setState(() => _horarios.remove(h)),
-                        ),
-                      )),
+                    dense: true,
+                    leading: const Icon(Icons.access_time, color: Colors.white70,),
+                    title: Text("${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}",style: TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 17,color: Colors.white
+                    ),),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.redAccent),
+                      onPressed: () => setState(() => _horarios.remove(h)),
+                    ),
+                  )),
                   TextButton.icon(
                     onPressed: _adicionarHorario,
                     icon: const Icon(Icons.add, color: Colors.white, size: 18,),
@@ -177,14 +218,17 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
                   Slider(
                     value: _umidadeLimite,
 
+
                     min: 0,
                     max: 100,
                     divisions: 100,
                     label: "${_umidadeLimite.toStringAsFixed(0)}%",
 
+
                     activeColor: Color(0xff6c9358),
                     inactiveColor: Colors.white,
                     thumbColor: Color(0xff6c9358),
+
 
                     onChanged: (v) => setState(() => _umidadeLimite = v),
                   ),
@@ -193,54 +237,48 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
             ),
           const SizedBox(height: 24),
           _card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Ícone", style: TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 18,color: Colors.white
-                ),),
-                const SizedBox(height: 10,),
-                SizedBox(
-                  height: 55,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      containerIcon(Icons.local_florist),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.eco),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.grass),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.park),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.forest),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.yard),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.spa),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.filter_vintage),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.water_drop),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.water),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.energy_savings_leaf),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.nature),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.nature_people),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.compost),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.agriculture),
-                      SizedBox(width: 10),
-                      containerIcon(Icons.wb_sunny),
-                    ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Ícone", style: TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 18,color: Colors.white
+                  ),),
+                  const SizedBox(height: 10,),
+                  SizedBox(
+                    height: 55,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        containerIcon(Icons.local_florist, 'local_florist'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.eco, 'eco'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.grass, 'grass'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.park,'park'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.forest,'forest'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.yard,'yard'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.spa,'spa'),
+                        SizedBox(width: 10),
+                        containerIcon(Icons.filter_vintage,'filter_vintage'),
+                        SizedBox(width: 10),
+                        containerIcon(PhosphorIconsRegular.flowerLotus,'flowerLotus'),
+                        SizedBox(width: 10),
+                        containerIcon(PhosphorIconsRegular.flower,'flower'),
+                        SizedBox(width: 10),
+                        containerIcon(PhosphorIconsRegular.cactus,'cactus'),
+                        SizedBox(width: 10),
+                        containerIcon(PhosphorIconsRegular.pottedPlant,'pottedPlant'),
+                        SizedBox(width: 10),
+                        containerIcon(PhosphorIconsRegular.plant,'plant'),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            )
+                ],
+              )
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -254,36 +292,19 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
         ],
       ),
     );
+
   }
 
+
   Widget _card({required Widget child}) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xffa5c994),
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: child,
-      );
-}
-
-Widget containerIcon(IconData icons) {
-  return Container(
+    padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      border: Border.all(
-        color: Colors.white,
-        width: 3,
-      ),
-      borderRadius: BorderRadius.circular(12),
+      color: const Color(0xffa5c994),
+      borderRadius: BorderRadius.circular(15),
     ),
-    child: IconButton(
-      onPressed: () {
-
-      },
-      icon: Icon(
-        icons,
-        color: Colors.white,
-        size: 35,
-      ),
-    ),
+    child: child,
   );
 }
+
+
+

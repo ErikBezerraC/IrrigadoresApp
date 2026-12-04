@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+
 class Irrigador {
   int id;
   String nome;
@@ -9,6 +10,8 @@ class Irrigador {
   double umidadeAtual;
   DateTime? ultimaIrrigacao;
   bool estado;
+  String icon;
+
 
   Irrigador({
     required this.id,
@@ -19,20 +22,24 @@ class Irrigador {
     this.umidadeAtual = 0,
     this.ultimaIrrigacao,
     this.estado = false,
+    required this.icon,
   });
 
+
   Map<String, dynamic> toJson() => {
-        "id": id,
-        "nome": nome,
-        "tipoFuncionamento": tipoFuncionamento,
-        "horarios": horarios
-            .map((h) => "${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}")
-            .toList(),
-        "umidadeLimite": umidadeLimite,
-        "umidadeAtual": umidadeAtual,
-        "ultimaIrrigacao": ultimaIrrigacao?.toIso8601String(),
-        "estado": estado,
-      };
+    "id": id,
+    "nome": nome,
+    "tipoFuncionamento": tipoFuncionamento,
+    "horarios": horarios
+        .map((h) => "${h.hour.toString().padLeft(2, '0')}:${h.minute.toString().padLeft(2, '0')}")
+        .toList(),
+    "umidadeLimite": umidadeLimite,
+    "umidadeAtual": umidadeAtual,
+    "ultimaIrrigacao": ultimaIrrigacao?.toIso8601String(),
+    "estado": estado,
+    "icon": icon,
+  };
+
 
   factory Irrigador.fromJson(Map<String, dynamic> json) {
     List<TimeOfDay> hs = [];
@@ -53,6 +60,7 @@ class Irrigador {
           ? DateTime.parse(json["ultimaIrrigacao"])
           : null,
       estado: json["estado"] ?? false,
+      icon: json["icon"] ?? "flower",
     );
   }
 }
