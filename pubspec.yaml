@@ -43,6 +43,8 @@ dependencies:
   provider:
   icons_flutter:
   phosphoricons_flutter: ^1.1.1
+  firebase_core:
+
 
 
 dev_dependencies:
