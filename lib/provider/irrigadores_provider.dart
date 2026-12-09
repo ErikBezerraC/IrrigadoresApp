@@ -1,25 +1,21 @@
-import 'package:irrigadorapp/domain/irrigador.dart';
 import 'package:flutter/material.dart';
-
+import 'package:irrigadorapp/domain/irrigador.dart';
 
 class IrrigadoresProvider extends ChangeNotifier {
   List<Irrigador> _irrigadores = [];
   int _nextId = 1;
 
-
   double _umidadeGlobal = 0.0;
   double get umidadeGlobal => _umidadeGlobal;
-
 
   set umidadeGlobal(double valor) {
     _umidadeGlobal = valor.clamp(0, 100);
     notifyListeners();
   }
 
-
   List<Irrigador> get irrigadores => List.unmodifiable(_irrigadores);
 
-
+  // FIXME: Usar classe de Dominio Irrigador
   Irrigador adicionarIrrigador({
     required String nome,
     required String tipoFuncionamento,
@@ -41,7 +37,6 @@ class IrrigadoresProvider extends ChangeNotifier {
     return novo;
   }
 
-
   void atualizarIrrigador(Irrigador irrigador) {
     final idx = _irrigadores.indexWhere((i) => i.id == irrigador.id);
     if (idx >= 0) {
@@ -50,12 +45,10 @@ class IrrigadoresProvider extends ChangeNotifier {
     }
   }
 
-
   void removerIrrigador(int id) {
     _irrigadores.removeWhere((i) => i.id == id);
     notifyListeners();
   }
-
 
   Irrigador? buscarPorId(int id) {
     try {

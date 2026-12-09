@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:irrigadorapp/Telas/config/config_irrigador.dart';
 import 'package:irrigadorapp/Provider/irrigadores_provider.dart';
+import 'package:irrigadorapp/Telas/config/config_irrigador.dart';
 import 'package:irrigadorapp/domain/irrigador.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-
+import 'package:provider/provider.dart';
 
 class Irrigadores extends StatefulWidget {
   const Irrigadores({super.key});
@@ -14,20 +13,16 @@ class Irrigadores extends StatefulWidget {
 }
 
 class _IrrigadoresState extends State<Irrigadores> {
-
   Future<void> _abrirConfig({Irrigador? existente}) async {
     final resultado = await Navigator.push<Map<String, dynamic>>(
       context,
-      MaterialPageRoute(
-        builder: (_) => ConfigIrrigador(irrigadorExistente: existente),
-      ),
+      MaterialPageRoute(builder: (_) => ConfigIrrigador(irrigadorExistente: existente)),
     );
-    if (resultado == null) return;
 
+    //FIXME: Remover cadastro do irrigador desta pagina
+    // if (resultado == null) return;
 
-    final provider = context.read<IrrigadoresProvider>();
-
-
+    /*    final provider = context.read<IrrigadoresProvider>();
     if (existente == null) {
       provider.adicionarIrrigador(
         nome: resultado["nome"],
@@ -43,9 +38,8 @@ class _IrrigadoresState extends State<Irrigadores> {
       existente.umidadeLimite = (resultado["umidadeLimite"] as num).toDouble();
       existente.icon = resultado["icon"];
       provider.atualizarIrrigador(existente);
-    }
+    }*/
   }
-
 
   String _formatarUltima(DateTime? d) {
     if (d == null) return "Nunca irrigado";
@@ -59,64 +53,71 @@ class _IrrigadoresState extends State<Irrigadores> {
     final irrigadores = provider.irrigadores;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xff87a277),
-        title: Center(
-          child: Container(
-            width: 350,
-            height: 50,
-            decoration: BoxDecoration(
-              color: const Color(0xffa5c994),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Center(
-              child: Text(
-                "IrrigaLegal",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+      appBar: buildAppBar(),
+      backgroundColor: const Color(0xff87a277),
+      body: irrigadores.isEmpty ? buildEmptyMessage() : buildListView(irrigadores, provider),
+      floatingActionButton: buildFloatActionButton(),
+    );
+  }
+
+  buildAppBar() {
+    return AppBar(
+      backgroundColor: const Color(0xff87a277),
+      title: Center(
+        child: Container(
+          width: 350,
+          height: 50,
+          decoration: BoxDecoration(
+            color: const Color(0xffa5c994),
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: const Center(
+            child: Text(
+              "IrrigaLegal",
+              style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
             ),
           ),
-        ),
-      ),
-      backgroundColor: const Color(0xff87a277),
-      body: irrigadores.isEmpty
-          ? const Center(
-        child: Text(
-          "Nenhum irrigador configurado.\nToque em + para adicionar.",
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontSize: 18,fontWeight: FontWeight.bold),
-        ),
-      )
-          : ListView.builder(
-        padding: const EdgeInsets.all(8),
-        itemCount: irrigadores.length,
-        itemBuilder: (_, i) => _cardIrrigador(irrigadores[i], provider.umidadeGlobal),
-      ),
-      floatingActionButton: SizedBox(
-        width: 70,
-        height: 70,
-        child: FloatingActionButton(
-          onPressed: () => _abrirConfig(),
-          backgroundColor: Colors.white,
-          child: const Icon(Icons.add, color: Color(0xff6c9358), size: 32),
         ),
       ),
     );
   }
 
+  buildEmptyMessage() {
+    return const Center(
+      child: Text(
+        "Nenhum irrigador configurado.\nToque em + para adicionar.",
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
 
-  Widget _cardIrrigador(Irrigador irr, double umidade) {
+  // FIXME: Ajustar metodo buildListView
+  buildListView(List<Irrigador> irrigadores, IrrigadoresProvider provider) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(8),
+      itemCount: irrigadores.length,
+      itemBuilder: (_, i) => _cardIrrigador(irrigadores[i], provider.umidadeGlobal),
+    );
+  }
+
+  buildFloatActionButton() {
+    return SizedBox(
+      width: 70,
+      height: 70,
+      child: FloatingActionButton(
+        onPressed: () => _abrirConfig(),
+        backgroundColor: Colors.white,
+        child: const Icon(Icons.add, color: Color(0xff6c9358), size: 32),
+      ),
+    );
+  }
+
+  _cardIrrigador(Irrigador irr, double umidade) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white70,
-        borderRadius: BorderRadius.circular(15),
-      ),
+      decoration: BoxDecoration(color: Colors.white70, borderRadius: BorderRadius.circular(15)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -128,42 +129,39 @@ class _IrrigadoresState extends State<Irrigadores> {
                   style: const TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.bold,
-                    color:  Color(0xff66885f),
+                    color: Color(0xff66885f),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.settings, color:  Color(0xff66885f)),
+                icon: const Icon(Icons.settings, color: Color(0xff66885f)),
                 onPressed: () => _abrirConfig(existente: irr),
               ),
               IconButton(
-                  icon: const Icon(Icons.delete, color: Color(0xff66885f)),
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: const Text("Excluir irrigador?"),
-                        content: Text("Deseja excluir ${irr.nome}?"),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text("Cancelar"),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              context.read<IrrigadoresProvider>().removerIrrigador(irr.id);
-                              Navigator.pop(context);
-                            },
-                            child: const Text(
-                              "Excluir",
-                              style: TextStyle(color: Colors.red),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
+                icon: const Icon(Icons.delete, color: Color(0xff66885f)),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text("Excluir irrigador?"),
+                      content: Text("Deseja excluir ${irr.nome}?"),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text("Cancelar"),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.read<IrrigadoresProvider>().removerIrrigador(irr.id);
+                            Navigator.pop(context);
+                          },
+                          child: const Text("Excluir", style: TextStyle(color: Colors.red)),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -182,25 +180,16 @@ class _IrrigadoresState extends State<Irrigadores> {
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.35),
                       borderRadius: BorderRadius.circular(15),
-                      border: Border.all(
-                        color: Color(0xff66885f),
-                        width: 2,
-                      ),
+                      border: Border.all(color: Color(0xff66885f), width: 2),
                     ),
                     child: Center(
-                      child: Icon(
-                        obterIcone(irr.icon),
-                        size: 48,
-                        color: const Color(0xff66885f),
-                      ),
+                      child: Icon(obterIcone(irr.icon), size: 48, color: const Color(0xff66885f)),
                     ),
                   ),
                 ),
               ),
 
-
-              const SizedBox(width: 40,),
-
+              const SizedBox(width: 40),
 
               // INFORMAÇÕES À DIREITA
               Expanded(
@@ -210,10 +199,7 @@ class _IrrigadoresState extends State<Irrigadores> {
                   children: [
                     Text(
                       "Última irrigação:",
-                      style: TextStyle(
-                        color: Color(0xff66885f),
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: Color(0xff66885f), fontSize: 15),
                     ),
                     Text(
                       _formatarUltima(irr.ultimaIrrigacao),
@@ -230,10 +216,7 @@ class _IrrigadoresState extends State<Irrigadores> {
                         const SizedBox(width: 12),
                         const Text(
                           "Umidade",
-                          style: TextStyle(
-                            color: Color(0xff66885f),
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: Color(0xff66885f), fontSize: 16),
                         ),
                       ],
                     ),
@@ -246,7 +229,6 @@ class _IrrigadoresState extends State<Irrigadores> {
       ),
     );
   }
-
 
   Widget _anelUmidade(double umidade) {
     return SizedBox(
@@ -261,7 +243,7 @@ class _IrrigadoresState extends State<Irrigadores> {
             child: CircularProgressIndicator(
               value: umidade / 100,
               strokeWidth: 8,
-              backgroundColor:  Color(0xff66885f),
+              backgroundColor: Color(0xff66885f),
               valueColor: AlwaysStoppedAnimation<Color>(
                 umidade > 60
                     ? Colors.blue
@@ -274,7 +256,7 @@ class _IrrigadoresState extends State<Irrigadores> {
           Text(
             "${umidade.toStringAsFixed(0)}%",
             style: const TextStyle(
-              color:  Color(0xff66885f),
+              color: Color(0xff66885f),
               fontWeight: FontWeight.bold,
               fontSize: 14,
             ),
