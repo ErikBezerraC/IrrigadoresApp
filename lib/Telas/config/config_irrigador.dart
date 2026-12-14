@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:irrigadorapp/domain/irrigador.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:irrigadorapp/provider/irrigadores_provider.dart';
+import 'package:provider/provider.dart';
 
 class ConfigIrrigador extends StatefulWidget {
   final Irrigador? irrigadorExistente;
@@ -38,50 +40,55 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
     }
   }
 
-  void _confirmar() {
+  Future<void> _confirmar() async {
     if (_nomeController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Informe um nome para o irrigador")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Informe um nome para o irrigador")),
+      );
       return;
     }
+
     if (_tipo == "horario" && _horarios.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Defina pelo menos um horário")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Defina pelo menos um horário")),
+      );
       return;
     }
 
-    // TODO: Realizar o cadastro do Irrigador nesta pagina, utilizando o provider
-    // final provider = context.read<IrrigadoresProvider>();
-    //
-    // if (existente == null) {
-    //   provider.adicionarIrrigador(
-    //     nome: resultado["nome"],
-    //     tipoFuncionamento: resultado["tipo"],
-    //     horarios: List<TimeOfDay>.from(resultado["horarios"]),
-    //     umidadeLimite: (resultado["umidadeLimite"] as num).toDouble(),
-    //     icon: resultado["icon"],
-    //   );
-    // } else {
-    //   existente.nome = resultado["nome"];
-    //   existente.tipoFuncionamento = resultado["tipo"];
-    //   existente.horarios = List<TimeOfDay>.from(resultado["horarios"]);
-    //   existente.umidadeLimite = (resultado["umidadeLimite"] as num).toDouble();
-    //   existente.icon = resultado["icon"];
-    //   provider.atualizarIrrigador(existente);
-    // }
+    final provider = context.read<IrrigadoresProvider>();
 
-    // FIXME: Remover return de Resultado
-    final resultado = {
-      "nome": _nomeController.text.trim(),
-      "tipo": _tipo,
-      "horarios": _horarios,
-      "umidadeLimite": _umidadeLimite,
-      "icon": iconSelecionado,
-    };
+    try {
+      if (widget.irrigadorExistente == null) {
+        // Adicionar novo irrigador
+        await provider.adicionarIrrigador(
+          nome: _nomeController.text.trim(),
+          tipoFuncionamento: _tipo,
+          horarios: _horarios,
+          umidadeLimite: _umidadeLimite,
+          icon: iconSelecionado,
+        );
+      } else {
+        // Atualizar irrigador existente
+        final existente = widget.irrigadorExistente!;
 
-    Navigator.pop(context, resultado);
+        existente.nome = _nomeController.text.trim();
+        existente.tipoFuncionamento = _tipo;
+        existente.horarios = List.from(_horarios);
+        existente.umidadeLimite = _umidadeLimite;
+        existente.icon = iconSelecionado;
+
+        await provider.atualizarIrrigador(existente);
+      }
+
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Erro ao salvar irrigador: $e")),
+      );
+    }
   }
 
   Widget containerIcon(IconData icons, String icon) {
@@ -106,6 +113,8 @@ class _ConfigIrrigadorState extends State<ConfigIrrigador> {
 
   @override
   Widget build(BuildContext context) {
+    final irrigadores = context.watch()<IrrigadoresProvider>().irrigadores;
+
     return Scaffold(
       backgroundColor: const Color(0xff87a277),
       appBar: AppBar(

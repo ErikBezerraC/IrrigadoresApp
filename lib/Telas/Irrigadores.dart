@@ -14,31 +14,14 @@ class Irrigadores extends StatefulWidget {
 
 class _IrrigadoresState extends State<Irrigadores> {
   Future<void> _abrirConfig({Irrigador? existente}) async {
-    final resultado = await Navigator.push<Map<String, dynamic>>(
+    await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ConfigIrrigador(irrigadorExistente: existente)),
+      MaterialPageRoute(
+        builder: (_) => ConfigIrrigador(
+          irrigadorExistente: existente,
+        ),
+      ),
     );
-
-    //FIXME: Remover cadastro do irrigador desta pagina
-    // if (resultado == null) return;
-
-    /*    final provider = context.read<IrrigadoresProvider>();
-    if (existente == null) {
-      provider.adicionarIrrigador(
-        nome: resultado["nome"],
-        tipoFuncionamento: resultado["tipo"],
-        horarios: List<TimeOfDay>.from(resultado["horarios"]),
-        umidadeLimite: (resultado["umidadeLimite"] as num).toDouble(),
-        icon: resultado["icon"],
-      );
-    } else {
-      existente.nome = resultado["nome"];
-      existente.tipoFuncionamento = resultado["tipo"];
-      existente.horarios = List<TimeOfDay>.from(resultado["horarios"]);
-      existente.umidadeLimite = (resultado["umidadeLimite"] as num).toDouble();
-      existente.icon = resultado["icon"];
-      provider.atualizarIrrigador(existente);
-    }*/
   }
 
   String _formatarUltima(DateTime? d) {
@@ -151,7 +134,8 @@ class _IrrigadoresState extends State<Irrigadores> {
                           onPressed: () => Navigator.pop(context),
                           child: const Text("Cancelar"),
                         ),
-                        TextButton(
+                        //FIXME: talvez de erro pq falte await async
+                        TextButton (
                           onPressed: () {
                             context.read<IrrigadoresProvider>().removerIrrigador(irr.id);
                             Navigator.pop(context);
